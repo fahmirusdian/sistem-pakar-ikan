@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Pakar Penyakit Ikan Hias — Diagnosis Cerdas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F3FAF8;
+    --surface: #FFFFFF;
+    --ink: #0E3B38;
+    --ink-soft: #4C6E6A;
+    --line: #D8ECE7;
+    --teal: #0F5C56;
+    --teal-deep: #0A3F3B;
+    --coral: #E85B33;
+    --coral-soft: #FDE4D8;
+    --gold: #D9A441;
+    --radius: 14px;
+    --nav-h: 64px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    line-height:1.55;
+  }
+  h1,h2,h3{
+    font-family:'Bricolage Grotesque', sans-serif;
+    color:var(--teal-deep);
+    margin:0;
+  }
+  code, .mono{
+    font-family:'IBM Plex Mono', monospace;
+  }
+  a{color:var(--teal);}
+  section{ scroll-margin-top: var(--nav-h); }
+
+  /* ---------- Navbar ---------- */
+  .navbar{
+    position:sticky;
+    top:0;
+    z-index:50;
+    height:var(--nav-h);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:0 24px;
+    background:rgba(10,63,59,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:#EFFBF8;
+    font-family:'Bricolage Grotesque', sans-serif;
+    font-weight:600;
+    font-size:16px;
+    text-decoration:none;
+    white-space:nowrap;
+  }
+  .brand svg{ flex:none; }
+  .navlinks{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    list-style:none;
+    margin:0;
+    padding:0;
+    overflow-x:auto;
+  }
+  .navlinks a{
+    display:inline-block;
+    padding:9px 14px;
+    border-radius:999px;
+    color:#CFEAE3;
+    text-decoration:none;
+    font-size:14px;
+    font-weight:500;
+    white-space:nowrap;
+    transition:background .15s ease, color .15s ease;
+  }
+  .navlinks a:hover{ color:#fff; background:rgba(255,255,255,0.08); }
+  .navlinks a.active{ color:var(--teal-deep); background:#BFE9DE; }
+
+  /* ---------- Wave header ---------- */
+  .hero{
+    position:relative;
+    background:linear-gradient(180deg, #0A3F3B 0%, #0F5C56 100%);
+    color:#EFFBF8;
+    padding:56px 24px 100px;
+    overflow:hidden;
+  }
+  .hero-inner{
+    max-width:760px;
+    margin:0 auto;
+    position:relative;
+    z-index:2;
+  }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    background:rgba(255,255,255,0.1);
+    border:1px solid rgba(255,255,255,0.18);
+    padding:6px 12px;
+    border-radius:999px;
+    color:#BFE9DE;
+  }
+  .hero h1{
+    color:#fff;
+    font-size:clamp(32px, 5vw, 48px);
+    font-weight:600;
+    margin-top:18px;
+    letter-spacing:-0.01em;
+  }
+  .hero p.lead{
+    max-width:520px;
+    margin-top:14px;
+    color:#CFEAE3;
+    font-size:16px;
+  }
+  .hero-cta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-top:26px;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'Inter', sans-serif;
+    font-size:15px;
+    font-weight:600;
+    border:none;
+    border-radius:10px;
+    padding:13px 22px;
+    cursor:pointer;
+    text-decoration:none;
+    transition:transform .1s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn:active{ transform:translateY(1px); }
+  .btn-primary{
+    background:var(--coral);
+    color:#fff;
+    box-shadow:0 10px 20px -10px rgba(232,91,51,0.7);
+  }
+  .btn-primary:hover{ background:#D64F27; }
+  .btn-ghost{
+    background:rgba(255,255,255,0.08);
+    color:#EFFBF8;
+    border:1px solid rgba(255,255,255,0.25);
+  }
+  .btn-ghost:hover{ background:rgba(255,255,255,0.16); }
+
+  .stat-strip{
+    margin-top:38px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 28px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:#BFE9DE;
+  }
+  .stat-strip strong{
+    color:#fff;
+    font-size:15px;
+    margin-right:6px;
+  }
+
+  .hero-bubbles{
+    position:absolute;
+    inset:0;
+    z-index:1;
+    opacity:.5;
+    pointer-events:none;
+  }
+  .wave-divider{
+    position:absolute;
+    bottom:-1px;
+    left:0;
+    width:100%;
+    line-height:0;
+    z-index:1;
+  }
+  .wave-divider svg{ width:100%; height:70px; display:block; }
+  .wave-a{ animation: drift 14s ease-in-out infinite; }
+  .wave-b{ animation: drift 18s ease-in-out infinite reverse; opacity:.6; }
+  @keyframes drift{
+    0%,100%{ transform:translateX(0); }
+    50%{ transform:translateX(-24px); }
+  }
+
+  /* ---------- How it works ---------- */
+  .how{
+    max-width:760px;
+    margin:-60px auto 0;
+    padding:0 24px;
+    position:relative;
+    z-index:3;
+  }
+  .how-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:24px 28px;
+    box-shadow:0 20px 40px -28px rgba(10,63,59,0.35);
+  }
+  .how-card h2{ font-size:19px; margin-bottom:4px; }
+  .how-card .sub{ color:var(--ink-soft); font-size:14px; margin-bottom:18px; }
+  .steps{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:16px;
+  }
+  .step{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px;
+  }
+  .step .num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--coral);
+    font-weight:600;
+  }
+  .step h3{ font-size:15px; margin-top:6px; }
+  .step p{ font-size:13.5px; color:var(--ink-soft); margin:6px 0 0; }
+  @media (max-width:640px){
+    .steps{ grid-template-columns:1fr; }
+  }
+
+  /* ---------- Layout ---------- */
+  main{
+    max-width:760px;
+    margin:0 auto 80px;
+    padding:0 24px;
+  }
+  .section-head{
+    padding:52px 0 18px;
+  }
+  .section-head .eyebrow-mini{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--teal);
+    font-weight:500;
+  }
+  .section-head h2{
+    font-size:clamp(24px, 3.4vw, 30px);
+    margin-top:8px;
+  }
+  .section-head p{
+    color:var(--ink-soft);
+    font-size:15px;
+    max-width:560px;
+    margin-top:8px;
+  }
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px;
+    box-shadow:0 20px 40px -28px rgba(10,63,59,0.35);
+  }
+  .card + .card{ margin-top:20px; }
+
+  .field-label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    margin-bottom:8px;
+  }
+  select{
+    width:100%;
+    padding:12px 14px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    font-size:15px;
+    appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230E3B38' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat:no-repeat;
+    background-position:right 14px center;
+  }
+  select:focus, .chip input:focus-visible + span, button:focus-visible, .navlinks a:focus-visible, .btn:focus-visible{
+    outline:2px solid var(--coral);
+    outline-offset:2px;
+  }
+
+  .group-title{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    margin:24px 0 12px;
+  }
+  .group-title h3{ font-size:15px; font-weight:600; }
+  .group-title .count{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+  }
+
+  .chip-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:8px;
+  }
+  .chip{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:11px 12px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .chip:hover{ border-color:#9FD4C9; background:#F7FDFB; }
+  .chip input{
+    margin-top:3px;
+    accent-color:var(--teal);
+    width:16px;
+    height:16px;
+    flex:none;
+  }
+  .chip .code{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--teal);
+    font-weight:500;
+    flex:none;
+    min-width:44px;
+  }
+  .chip .txt{ font-size:14px; color:var(--ink); }
+  .chip:has(input:checked){
+    border-color:var(--teal);
+    background:#EAF7F4;
+  }
+
+  .actions{
+    display:flex;
+    gap:12px;
+    margin-top:26px;
+  }
+  .actions button{
+    font-family:'Inter', sans-serif;
+    font-size:15px;
+    font-weight:600;
+    border:none;
+    border-radius:10px;
+    padding:13px 22px;
+    cursor:pointer;
+    transition:transform .1s ease, box-shadow .15s ease;
+  }
+  .actions button:active{ transform:translateY(1px); }
+  #btn-diagnosis{
+    background:var(--coral);
+    color:#fff;
+    flex:1;
+    box-shadow:0 10px 20px -10px rgba(232,91,51,0.7);
+  }
+  #btn-diagnosis:hover{ background:#D64F27; }
+  #btn-reset{
+    background:transparent;
+    color:var(--ink-soft);
+    border:1px solid var(--line);
+  }
+  #btn-reset:hover{ border-color:#B9D9D2; color:var(--ink); }
+
+  /* ---------- Results ---------- */
+  #results{ margin-top:20px; }
+  .result-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-left:5px solid var(--teal);
+    border-radius:12px;
+    padding:20px 22px;
+    margin-bottom:14px;
+    animation:rise .35s ease both;
+  }
+  @keyframes rise{
+    from{ opacity:0; transform:translateY(6px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  .result-card .penyakit-label{
+    font-size:12px;
+    font-weight:600;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:.04em;
+  }
+  .result-card h3{
+    font-size:19px;
+    margin-top:4px;
+  }
+  .result-card .solusi-label{
+    margin-top:12px;
+    font-size:12px;
+    font-weight:600;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:.04em;
+  }
+  .result-card p{
+    margin:6px 0 0;
+    font-size:14.5px;
+    color:var(--ink);
+  }
+
+  .match-info{
+    background:var(--coral-soft);
+    border:1px solid #F4C6A8;
+    color:var(--teal-deep);
+    border-radius:12px;
+    padding:14px 18px;
+    font-size:14px;
+    margin-bottom:14px;
+  }
+
+  .empty-state{
+    text-align:center;
+    padding:34px 20px;
+    border:1px dashed var(--line);
+    border-radius:12px;
+    color:var(--ink-soft);
+  }
+  .empty-state .fish{ font-size:26px; }
+  .empty-state p{ margin:8px 0 0; font-size:14.5px; }
+
+  .placeholder{
+    text-align:center;
+    padding:30px 20px;
+    color:var(--ink-soft);
+    font-size:14px;
+  }
+
+  /* ---------- Daftar Penyakit ---------- */
+  .disease-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:16px;
+  }
+  .disease-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px 24px;
+    box-shadow:0 16px 32px -26px rgba(10,63,59,0.35);
+  }
+  .disease-card .rule-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--coral);
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+  }
+  .disease-card h3{
+    font-size:18px;
+    margin-top:4px;
+  }
+  .disease-card .gejala-terkait{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:12px;
+  }
+  .disease-card .gejala-terkait span{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    background:var(--bg);
+    border:1px solid var(--line);
+    color:var(--teal);
+    padding:3px 8px;
+    border-radius:999px;
+    cursor:help;
+  }
+  .disease-card .solusi-label{
+    margin-top:14px;
+    font-size:12px;
+    font-weight:600;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:.04em;
+  }
+  .disease-card p{
+    margin:6px 0 0;
+    font-size:14px;
+    color:var(--ink);
+  }
+
+  footer{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:12.5px;
+    padding:24px 24px 40px;
+    border-top:1px solid var(--line);
+    margin-top:20px;
+  }
+  footer a{ color:var(--teal); }
+
+  @media (prefers-reduced-motion: reduce){
+    .wave-a, .wave-b, .result-card{ animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="brand" href="#home">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <path d="M3 12c3-4 8-6 12-4 2 1 3.5 2.5 4 4-.5 1.5-2 3-4 4-4 2-9 0-12-4Z" stroke="#7FD9C7" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="15.5" cy="10.5" r="0.9" fill="#7FD9C7"/>
+      <path d="M18 12c1.2-.6 2.2-1.4 3-2.4M18 12c1.2.6 2.2 1.4 3 2.4" stroke="#7FD9C7" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>
+    Sistem Pakar Ikan Hias
+  </a>
+  <ul class="navlinks">
+    <li><a href="#home" class="active">Home</a></li>
+    <li><a href="#diagnosis">Diagnosis Penyakit</a></li>
+    <li><a href="#daftar-penyakit">Daftar Penyakit</a></li>
+  </ul>
+</nav>
+
+<header class="hero" id="home">
+  <div class="hero-inner">
+    <h1>Kenali penyakit ikan hiasmu sebelum terlambat</h1>
+    <p class="lead">Pilih jenis ikan, centang gejala yang tampak, dan sistem akan mencocokkannya dengan basis aturan pakar untuk memberi diagnosis serta langkah penanganan yang tepat.</p>
+    <div class="hero-cta">
+      <a href="#diagnosis" class="btn btn-primary">Mulai Diagnosis</a>
+      <a href="#daftar-penyakit" class="btn btn-ghost">Lihat Daftar Penyakit</a>
+    </div>
+    <div class="stat-strip">
+      <span><strong>5</strong>jenis ikan</span>
+      <span><strong>19</strong>kode gejala</span>
+      <span><strong>8</strong>penyakit terdeteksi</span>
+      <span><strong>8</strong>aturan basis pengetahuan</span>
+    </div>
+  </div>
+  <div class="wave-divider">
+    <svg viewBox="0 0 1440 80" preserveAspectRatio="none">
+      <path class="wave-b" d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40 L1440,80 L0,80 Z" fill="#0F5C56"/>
+      <path class="wave-a" d="M0,50 C240,10 480,90 720,50 C960,10 1200,90 1440,50 L1440,80 L0,80 Z" fill="#F3FAF8"/>
+    </svg>
+  </div>
+</header>
+
+<div class="how">
+  <div class="how-card">
+    <h2>Cara kerja sistem</h2>
+    <p class="sub">Tiga langkah sederhana, mengikuti alur inferensi forward chaining: fakta gejala dicocokkan berurutan dengan aturan pada basis pengetahuan.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="num">01</div>
+        <h3>Pilih jenis ikan</h3>
+        <p>Tentukan jenis ikan hias yang sedang diamati, mulai dari cupang, koi, mas koki, guppy, hingga gurame hias.</p>
+      </div>
+      <div class="step">
+        <div class="num">02</div>
+        <h3>Centang gejala</h3>
+        <p>Tandai gejala yang benar-benar tampak pada ikan dari daftar 19 gejala yang tersedia.</p>
+      </div>
+      <div class="step">
+        <div class="num">03</div>
+        <h3>Lihat hasil</h3>
+        <p>Sistem mencocokkan gejala dengan basis aturan dan menampilkan penyakit beserta cara penanganannya.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <section id="diagnosis">
+    <div class="section-head">
+      <span class="eyebrow-mini">Alat diagnosis</span>
+      <h2>Diagnosis Penyakit</h2>
+      <p>Pilih jenis ikan dan centang gejala yang tampak. Sistem akan mencocokkan gejala dengan basis aturan untuk menemukan diagnosis yang sesuai.</p>
+    </div>
+
+    <section class="card">
+      <label class="field-label" for="jenis-ikan">Jenis Ikan</label>
+      <select id="jenis-ikan">
+        <option>Ikan Cupang</option>
+        <option>Ikan Koi</option>
+        <option>Ikan Mas Koki</option>
+        <option>Ikan Guppy</option>
+        <option>Ikan Gurame Hias</option>
+      </select>
+
+      <div class="group-title">
+        <h3>Gejala</h3>
+      </div>
+      <div class="chip-grid" id="gejala-list"></div>
+
+      <div class="actions">
+        <button id="btn-diagnosis">Diagnosis Sekarang</button>
+        <button id="btn-reset" type="button">Reset</button>
+      </div>
+    </section>
+
+    <section id="results">
+      <div class="placeholder">Hasil diagnosis akan muncul di sini setelah kamu menekan "Diagnosis Sekarang".</div>
+    </section>
+  </section>
+
+  <section id="daftar-penyakit">
+    <div class="section-head">
+      <span class="eyebrow-mini">Basis pengetahuan</span>
+      <h2>Daftar Penyakit</h2>
+      <p>Delapan penyakit pada basis aturan sistem, lengkap dengan kode gejala pemicu dan langkah penanganannya. Arahkan kursor ke kode gejala untuk melihat keterangannya.</p>
+    </div>
+    <div class="disease-grid" id="disease-grid"></div>
+  </section>
+</main>
+
+<footer>
+  Sistem Pakar Penyakit Ikan Hias — basis aturan diadaptasi dari penelitian forward chaining diagnosis penyakit ikan air tawar.
+</footer>
+
+<script>
+  const gejala = {
+    K001:  "Ikan terlihat lesu dan menyendiri di dasar akuarium/kolam",
+    K002:  "Perut ikan membesar atau kembung tidak wajar",
+    K003:  "Sisik tampak berdiri menyerupai bentuk pinecone",
+    K004:  "Kulit ikan tampak pucat dan terdapat bercak keputihan",
+    K005:  "Insang tampak pucat, rusak, atau mengeluarkan lendir berlebih",
+    K006:  "Nafsu makan menurun drastis hingga tidak mau makan sama sekali",
+    K007:  "Sirip dan ekor tampak rusak, robek, atau membusuk (fin rot)",
+    K008:  "Ikan berenang tidak normal, seperti megap-megap di permukaan air",
+    K009:  "Mata ikan tampak menonjol keluar (pop eye)",
+    KK010: "Terdapat luka atau bercak putih menyerupai kapas pada tubuh ikan",
+    KK011: "Terdapat luka kemerahan atau borok terbuka pada tubuh ikan",
+    KK012: "Produksi lendir pada tubuh ikan berlebihan",
+    KK013: "Perut ikan terlihat kembung disertai kemerahan di sekitar sirip",
+    KK014: "Terjadi pendarahan pada pangkal sirip atau permukaan kulit",
+    KK015: "Sisik tampak mengelupas disertai warna tubuh memerah",
+    KK016: "Ikan mengalami kesulitan bernapas dan sering berada di permukaan air",
+    KK017: "Terjadi penurunan aktivitas berenang secara drastis",
+    KK018: "Insang berwarna pucat kecoklatan dan mengeluarkan lendir berlebih",
+    KK019: "Tubuh ikan mengeluarkan bau amis menyengat disertai borok",
+  };
+
+  const rules = [
+    { kode:"Rule 1", kondisi:["KK010","KK012","KK018"], penyakit:"Columnaris",
+      solusi:"Pisahkan ikan yang terinfeksi ke akuarium karantina agar tidak menular ke ikan lain, berikan obat antimikroba, dan berikan pakan bergizi untuk membantu daya tahan tubuh ikan." },
+    { kode:"Rule 2", kondisi:["K001","K009","KK016","KK017"], penyakit:"Ikan Gurami Herpesvirus (GGV)",
+      solusi:"Karantina ikan yang terinfeksi, bersihkan dan disinfeksi akuarium/kolam beserta peralatannya, serta berikan pakan berkualitas tinggi untuk meningkatkan daya tahan tubuh ikan." },
+    { kode:"Rule 3", kondisi:["K002","K003","K004"], penyakit:"Ikan Gurami Iridovirus (GIV)",
+      solusi:"Karantina ikan yang terinfeksi, lakukan disinfeksi akuarium dan peralatan, serta berikan pakan berkualitas tinggi agar daya tahan tubuh ikan meningkat." },
+    { kode:"Rule 4", kondisi:["K002","K003"], penyakit:"Dropsi",
+      solusi:"Isolasi ikan yang terinfeksi, berikan obat antibakteri sesuai rekomendasi ahli, berikan pakan bergizi, dan kurangi kepadatan populasi ikan untuk menekan tingkat stres." },
+    { kode:"Rule 5", kondisi:["K003","K004","K005","K006","K008","KK012"], penyakit:"Ikan Mas Koi Herpesvirus (KHV)",
+      solusi:"Karantina ikan koi baru sebelum digabungkan, bersihkan kolam secara rutin, jaga kestabilan suhu dan pH air, dan berikan vaksin apabila tersedia." },
+    { kode:"Rule 6", kondisi:["KK011","KK013","KK014","KK019"], penyakit:"Aeromonas Infection",
+      solusi:"Isolasi ikan yang terinfeksi, berikan obat antibakteri sesuai anjuran ahli, berikan pakan bergizi untuk mempercepat penyembuhan, dan kurangi kepadatan populasi ikan." },
+    { kode:"Rule 7", kondisi:["KK011","KK014","KK015"], penyakit:"Septicemia",
+      solusi:"Isolasi ikan yang terinfeksi, berikan obat antibakteri sesuai anjuran ahli, berikan pakan bergizi, dan bersihkan akuarium/kolam secara rutin untuk menekan pertumbuhan bakteri." },
+    { kode:"Rule 8", kondisi:["K004","K007","K008"], penyakit:"Flavobacterium Infection",
+      solusi:"Isolasi ikan yang terinfeksi, berikan obat antibakteri sesuai anjuran ahli, berikan pakan bergizi, dan bersihkan sisa pakan yang menumpuk di akuarium/kolam." },
+  ];
+
+  function renderChecklist(containerId, kodeList){
+    const container = document.getElementById(containerId);
+    container.innerHTML = kodeList.map(kode => `
+      <label class="chip">
+        <input type="checkbox" value="${kode}">
+        <span class="code">${kode}</span>
+        <span class="txt">${gejala[kode]}</span>
+      </label>
+    `).join("");
+  }
+
+  renderChecklist("gejala-list", Object.keys(gejala));
+
+  function diagnosisForwardChaining(gejalaTerpilih){
+    const gejalaSet = new Set(gejalaTerpilih);
+    return rules.filter(r => r.kondisi.every(k => gejalaSet.has(k)));
+  }
+
+  function getSelectedGejala(){
+    return Array.from(document.querySelectorAll('.chip-grid input:checked')).map(cb => cb.value);
+  }
+
+  function renderResults(){
+    const jenisIkan = document.getElementById("jenis-ikan").value;
+    const terpilih = getSelectedGejala();
+    const hasil = diagnosisForwardChaining(terpilih);
+    const results = document.getElementById("results");
+
+    if (terpilih.length === 0){
+      results.innerHTML = `<div class="empty-state"><div class="fish">🐟</div><p>Belum ada gejala yang dicentang. Centang minimal satu gejala untuk memulai diagnosis.</p></div>`;
+      return;
+    }
+
+    if (hasil.length === 0){
+      results.innerHTML = `<div class="empty-state"><div class="fish">🫧</div><p>Belum dapat disimpulkan untuk <strong>${jenisIkan}</strong>. Gejala yang dipilih belum memenuhi kondisi rule manapun secara penuh — coba centang gejala lain yang tampak.</p></div>`;
+      return;
+    }
+
+    const infoBanner = hasil.length > 1
+      ? `<div class="match-info">Ditemukan <strong>${hasil.length} kemungkinan penyakit</strong> yang cocok dengan gejala pada <strong>${jenisIkan}</strong>. Silakan periksa setiap kemungkinan di bawah ini.</div>`
+      : "";
+
+    results.innerHTML = infoBanner + hasil.map(r => `
+      <div class="result-card">
+        <div class="penyakit-label">Nama Penyakit</div>
+        <h3>${r.penyakit}</h3>
+        <div class="solusi-label">Penanganan</div>
+        <p>${r.solusi}</p>
+      </div>
+    `).join("");
+  }
+
+  document.getElementById("btn-diagnosis").addEventListener("click", renderResults);
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    document.querySelectorAll('.chip-grid input:checked').forEach(cb => cb.checked = false);
+    document.getElementById("results").innerHTML = `<div class="placeholder">Hasil diagnosis akan muncul di sini setelah kamu menekan "Diagnosis Sekarang".</div>`;
+  });
+
+  // ---------- Daftar Penyakit (dari rule base yang sama) ----------
+  function renderDiseaseGrid(){
+    const grid = document.getElementById("disease-grid");
+    grid.innerHTML = rules.map((r, i) => `
+      <div class="disease-card">
+        <div class="rule-tag">Penyakit ${i + 1}</div>
+        <h3>${r.penyakit}</h3>
+        <div class="gejala-terkait">
+          ${r.kondisi.map(k => `<span title="${gejala[k]}">${k}</span>`).join("")}
+        </div>
+      </div>
+    `).join("");
+  }
+  renderDiseaseGrid();
+
+  // ---------- Scroll spy untuk navbar ----------
+  const navLinks = document.querySelectorAll('.navlinks a');
+  const sections = ['home','diagnosis','daftar-penyakit'].map(id => document.getElementById(id));
+  const setActive = (id) => {
+    navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
+  };
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) setActive(entry.target.id);
+    });
+  }, { rootMargin: "-45% 0px -50% 0px", threshold: 0 });
+  sections.forEach(sec => sec && observer.observe(sec));
+</script>
+
+</body>
+</html>
